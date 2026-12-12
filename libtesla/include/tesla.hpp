@@ -68,6 +68,7 @@
 #include <arm_neon.h>
 
 #include <strings.h>
+#include <utility>      // rachosol: std::exchange
 #include <math.h>
 
 #if !IS_LAUNCHER_DIRECTIVE
