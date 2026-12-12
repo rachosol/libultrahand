@@ -26,10 +26,12 @@ Every addition in `tesla.hpp` is marked with a `rachosol:` comment, so `git grep
 
 ## Updating the README
 
-- The English `.github/README.md` is the source. The translations `.github/i18n/README.es.md` and `.github/i18n/README.pt-BR.md` keep an identical structure (same sections, tables, code blocks and badges) and are updated **in the same commit** as the English text.
+- The English `.github/README.md` is the source. Ten languages, like [HyperShield](https://github.com/rachosol/HyperShield): English, Spanish (`es`), Portuguese (`pt`), French (`fr`), German (`de`), Italian (`it`), Simplified Chinese (`zh-CN`), Japanese (`ja`), Korean (`ko`) and Russian (`ru`). The translations `.github/i18n/README.<code>.md` keep an identical structure (same sections, tables, code blocks and badges) and are updated **in the same commit** as the English text.
 - Never translate identifiers, paths, commit ids, branch names or symbol names.
 - **Adding a language**: create `.github/i18n/README.<lang>.md` from the English file and add its entry to the language switcher of **every** README (English and all translations), with the current language in `<strong>`.
 - **Badges** (in this order): Platform · Upstream · Based on · Firmware · License. The static ones (base version, firmware) change only after the build has been tested on a console. This repository has no CI, so it has no Build badge.
 - Never edit upstream's root `README.md`: GitHub shows `.github/README.md` instead, and leaving the root untouched keeps **Sync fork** free of conflicts.
 - No credentials, tokens or private hostnames in any README.
-- Check every relative link after editing: from `.github/` repository files are `../LICENSE`, `../SUB_LICENSE`, `MAINTAINING.md`; from `.github/i18n/` they are `../../LICENSE`, `../../SUB_LICENSE`, `../MAINTAINING.md`, `../README.md`. In-page anchors differ per language (`#tested-with`, `#probado-con`, `#testado-com`).
+- Check every relative link after editing: from `.github/` repository files are `../LICENSE`, `../SUB_LICENSE`, `MAINTAINING.md`; from `.github/i18n/` they are `../../LICENSE`, `../../SUB_LICENSE`, `../MAINTAINING.md`, `../README.md`. In-page anchors differ per language (`#tested-with`, `#probado-con`, `#testado-com`, …).
+- **Icon:** every README (English and all translations) starts with `.github/logo.png` (cropped from upstream's `.pics/` logo) centred above the title: `logo.png` from `.github/`, `../logo.png` from `.github/i18n/`.
+- Release notes, if any, are written in the same ten languages: English first, then `## Español`, `## Português`, `## Français`, `## Deutsch`, `## Italiano`, `## 简体中文`, `## 日本語`, `## 한국어` and `## Русский`, separated by `---`.

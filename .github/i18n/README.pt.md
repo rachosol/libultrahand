@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../logo.png" alt="libultrahand logo" width="96">
+
 # libultrahand — rachosol fork
 
 **libultrahand 2.6.4 com a solicitação de bloqueio parental que o NS Parental Control usa para exibir sua tela de bloqueio em tela cheia.**
@@ -10,7 +12,7 @@
 [![Firmware](https://img.shields.io/badge/Firmware-21.1.0-brightgreen?style=for-the-badge)](#testado-com)
 [![License](https://img.shields.io/badge/License-GPL--2.0-189c11?style=for-the-badge)](../../LICENSE)
 
-<p><a href="../README.md">English</a> · <a href="README.es.md">Español</a> · <strong>Português (Brasil)</strong></p>
+<p><a href="../README.md">English</a> · <a href="README.es.md">Español</a> · <strong>Português</strong> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
 
 </div>
 
