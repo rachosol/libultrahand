@@ -1141,6 +1141,14 @@ namespace tsl {
 
     inline bool overrideBackButton = false; // for properly overriding the automatic "go back" functionality of KEY_B button presses
     inline bool disableHiding = false; // for manually disabling the hide overlay functionality
+
+    // rachosol: parental lock screen of NS Parental Control (https://github.com/rachosol/NSParentalControl).
+    // When the play time is over, its sysmodule suspends the game and creates PARENTAL_LOCK_REQUEST_PATH;
+    // whichever overlay is loaded then opens the parental control overlay in lock mode ("--lock").
+    inline constexpr const char* PARENTAL_LOCK_REQUEST_PATH = "sdmc:/config/parental_control/lock.request";
+    inline constexpr const char* PARENTAL_LOCK_OVERLAY_PATH = "sdmc:/switch/.overlays/parental_control.ovl";
+    inline std::atomic<bool> parentalLockActive{false}; ///< Set by the parental control overlay while its lock screen is shown
+    inline bool forceFullscreenLayer = false;           ///< The layer covers the whole screen whatever the framebuffer size (scaled)
     inline std::atomic<bool> homeButtonPressedInGame{false}; ///< Set by the background poller when home fires during a game session (disableHiding=true); consumed each frame by the player GUI to release foreground.
 
     // Theme color variable definitions — defined once in tesla.cpp
@@ -6748,6 +6756,14 @@ namespace tsl {
                         cfg::LayerPosX = static_cast<u16>(std::max(0, maxPosX));
                     if (static_cast<s32>(cfg::LayerPosY) > maxPosY)
                         cfg::LayerPosY = static_cast<u16>(std::max(0, maxPosY));
+                }
+
+                // rachosol: full-screen layer (the framebuffer is scaled to it, ViScalingMode_FitToLayer)
+                if (tsl::forceFullscreenLayer) {
+                    cfg::LayerWidth  = cfg::ScreenWidth;
+                    cfg::LayerHeight = cfg::ScreenHeight;
+                    cfg::LayerPosX = 0;
+                    cfg::LayerPosY = 0;
                 }
             }
 
@@ -18726,6 +18742,8 @@ namespace tsl {
             u64 lastLaunchReassertTick = 0;
             u64 resetStartTick = armGetSystemTick();
             const u64 startNs = armTicksToNs(resetStartTick);
+            u64 lastParentalLockCheckNs = 0;                                   // rachosol
+            constexpr u64 PARENTAL_LOCK_CHECK_INTERVAL_NS = 500'000'000ULL;    // rachosol: 500 ms
 
             ult::lastTitleID = ult::getTitleIdAsString();
 
@@ -19242,6 +19260,36 @@ namespace tsl {
                             }
                         } else {
                             minusHoldArmed = false;
+                        }
+                    }
+
+                    // rachosol: parental lock request from the NS Parental Control sysmodule.
+                    // Opens the parental control overlay in lock mode, like a launch combo
+                    // would (fresh launch, no return context).
+                    if ((nowNs - lastParentalLockCheckNs) >= PARENTAL_LOCK_CHECK_INTERVAL_NS) {
+                        lastParentalLockCheckNs = nowNs;
+                        if (ult::isFile(tsl::PARENTAL_LOCK_REQUEST_PATH)) {
+                            if (tsl::parentalLockActive.load(std::memory_order_acquire)) {
+                                ult::deleteFileOrDirectory(tsl::PARENTAL_LOCK_REQUEST_PATH);  // already shown
+                            } else if ((nowNs - startNs) >= FAST_SWAP_THRESHOLD_NS
+                    #if IS_LAUNCHER_DIRECTIVE
+                                       && !ult::runningInterpreter.load(std::memory_order_acquire)
+                                       && ult::settingsInitialized.load(std::memory_order_acquire)
+                    #endif
+                                       ) {
+                                ult::deleteFileOrDirectory(tsl::PARENTAL_LOCK_REQUEST_PATH);
+                                if (ult::isFile(tsl::PARENTAL_LOCK_OVERLAY_PATH)) {
+                                    if (ult::isFile(ult::OPEN_RETURN_CONTEXT_FILEPATH))
+                                        ult::deleteFileOrDirectory(ult::OPEN_RETURN_CONTEXT_FILEPATH);
+                                    ult::setIniFileValue(ult::ULTRAHAND_CONFIG_INI_PATH,
+                                        ult::ULTRAHAND_PROJECT_NAME, ult::IN_OVERLAY_STR, ult::FALSE_STR);
+                                    ult::setIniFileValue(ult::ULTRAHAND_CONFIG_INI_PATH,
+                                        ult::ULTRAHAND_PROJECT_NAME, "to_packages", ult::FALSE_STR);
+                                    tsl::setNextOverlay(tsl::PARENTAL_LOCK_OVERLAY_PATH, "--lock --direct");
+                                    fireLaunch();
+                                    return;
+                                }
+                            }
                         }
                     }
 
